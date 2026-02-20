@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evil Rabbit Trading Journal — Track. Win. Repeat.</title>
+<meta name="description" content="The crypto trading journal that runs in your browser. No subscription. No cloud. Pay once, own it forever.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #050f0f;
+  --bg2: #081818;
+  --card: #0d2424;
+  --accent: #00d68f;
+  --accent-dim: rgba(0,214,143,0.12);
+  --text: #e0f2f1;
+  --muted: rgba(224,242,241,0.45);
+  --border: rgba(0,214,143,0.15);
+  --pink: #ff2d6f;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Mono', monospace;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 60px;
+  background: rgba(5,15,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1em;
+  font-weight: 800;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo span { color: var(--accent); }
+
+.nav-cta {
+  background: var(--accent);
+  color: #050f0f;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8em;
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+
+.nav-cta:hover {
+  background: #00f0a0;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 25px rgba(0,214,143,0.3);
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Grid background */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,214,143,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,214,143,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* Radial glow */
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(0,214,143,0.08) 0%, transparent 65%);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-tag {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,214,143,0.3);
+  color: var(--accent);
+  font-size: 0.75em;
+  letter-spacing: 0.15em;
+  padding: 8px 18px;
+  border-radius: 4px;
+  margin-bottom: 30px;
+  text-transform: uppercase;
+  animation: fadeUp 0.6s ease both;
+}
+
+.hero-tag::before {
+  content: '';
+  width: 7px; height: 7px;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.6); }
+}
+
+h1 {
+  position: relative;
+  z-index: 1;
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(52px, 9vw, 110px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  margin-bottom: 12px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+
+h1 .green { color: var(--accent); }
+h1 .dim { color: rgba(224,242,241,0.25); }
+
+.hero-sub {
+  position: relative;
+  z-index: 1;
+  font-size: 0.95em;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 480px;
+  margin: 20px auto 40px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.hero-btns {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #050f0f;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9em;
+  padding: 16px 36px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary:hover {
+  background: #00f0a0;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(0,214,143,0.35);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9em;
+  padding: 16px 36px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.hero-price {
+  position: relative;
+  z-index: 1;
+  margin-top: 20px;
+  font-size: 0.8em;
+  color: var(--muted);
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+
+.hero-price strong { color: var(--accent); }
+
+/* Mock app preview */
+.hero-preview {
+  position: relative;
+  z-index: 1;
+  margin-top: 70px;
+  width: 100%;
+  max-width: 900px;
+  animation: fadeUp 0.8s 0.5s ease both;
+}
+
+.preview-window {
+  background: linear-gradient(135deg, #0d2828 0%, #091e1e 100%);
+  border: 1px solid rgba(0,214,143,0.2);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(0,214,143,0.05),
+    0 40px 100px rgba(0,0,0,0.7),
+    0 0 80px rgba(0,214,143,0.05);
+}
+
+.preview-topbar {
+  background: rgba(0,0,0,0.3);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid rgba(0,214,143,0.1);
+}
+
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot.r { background: #ff5f57; }
+.dot.y { background: #febc2e; }
+.dot.g { background: #28c840; }
+
+.preview-title {
+  margin-left: 10px;
+  font-size: 0.75em;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.preview-body {
+  padding: 24px;
+}
+
+.preview-stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pstat {
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.pstat-val {
+  font-size: 1em;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.pstat-val.g { color: var(--accent); }
+.pstat-val.r { color: var(--pink); }
+.pstat-val.y { color: #ffcc00; }
+
+.pstat-lbl {
+  font-size: 0.6em;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.preview-chart {
+  background: rgba(0,0,0,0.2);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 80px;
+  margin-bottom: 16px;
+}
+
+.bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.3s;
+}
+.bar.w { background: linear-gradient(180deg, #00d68f, #009960); }
+.bar.l { background: linear-gradient(180deg, #ff2d6f, #cc1050); }
+
+.preview-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.ptab {
+  flex: 1;
+  background: rgba(0,0,0,0.2);
+  border-radius: 6px;
+  padding: 8px 4px;
+  text-align: center;
+  font-size: 0.65em;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+.ptab.active {
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(0,214,143,0.25);
+}
+
+/* ── STATS STRIP ── */
+.stats-strip {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 30px 60px;
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  flex-wrap: wrap;
+  background: rgba(0,214,143,0.02);
+}
+
+.strip-stat { text-align: center; }
+.strip-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.2em;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.strip-lbl {
+  font-size: 0.7em;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ── SECTIONS ── */
+section {
+  padding: 100px 60px;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.section-tag {
+  display: inline-block;
+  font-size: 0.7em;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  border-left: 3px solid var(--accent);
+  padding-left: 12px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 4vw, 52px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+}
+
+.section-sub {
+  font-size: 0.85em;
+  color: var(--muted);
+  line-height: 1.8;
+  max-width: 500px;
+}
+
+/* ── FEATURES GRID ── */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 60px;
+}
+
+.feature-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  transition: all 0.3s;
+  cursor: default;
+}
+
+.feature-card:hover {
+  border-color: rgba(0,214,143,0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(0,214,143,0.06);
+}
+
+.feature-icon {
+  font-size: 1.8em;
+  margin-bottom: 14px;
+  display: block;
+}
+
+.feature-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1em;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+.feature-desc {
+  font-size: 0.78em;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ── WHY SECTION ── */
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-top: 60px;
+}
+
+.why-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.why-item:hover {
+  border-color: rgba(0,214,143,0.3);
+}
+
+.why-check {
+  width: 28px; height: 28px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,214,143,0.3);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-size: 0.8em;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.why-text strong {
+  display: block;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.why-text span {
+  font-size: 0.78em;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* Comparison card */
+.compare-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.8em;
+}
+
+.compare-row:last-child { border-bottom: none; }
+.compare-row.header {
+  background: rgba(0,0,0,0.2);
+  font-size: 0.7em;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.compare-label { color: var(--muted); }
+.compare-them { color: var(--pink); }
+.compare-us { color: var(--accent); font-weight: 700; }
+
+/* ── PRICING ── */
+.pricing-section {
+  text-align: center;
+  padding: 100px 60px;
+  background: linear-gradient(180deg, transparent 0%, rgba(0,214,143,0.03) 50%, transparent 100%);
+}
+
+.price-card {
+  max-width: 420px;
+  margin: 60px auto 0;
+  background: var(--card);
+  border: 2px solid rgba(0,214,143,0.4);
+  border-radius: 20px;
+  padding: 48px 40px;
+  position: relative;
+  box-shadow: 0 0 60px rgba(0,214,143,0.08);
+}
+
+.price-badge-top {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #050f0f;
+  font-size: 0.7em;
+  font-weight: 700;
+  padding: 6px 18px;
+  border-radius: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 5em;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: -3px;
+  line-height: 1;
+  margin: 10px 0;
+}
+
+.price-period {
+  font-size: 0.75em;
+  color: var(--muted);
+  margin-bottom: 30px;
+  letter-spacing: 0.1em;
+}
+
+.price-features {
+  list-style: none;
+  text-align: left;
+  margin-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.price-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8em;
+  color: var(--muted);
+}
+
+.price-features li::before {
+  content: '✓';
+  color: var(--accent);
+  font-weight: 700;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.price-btn {
+  display: block;
+  width: 100%;
+  background: var(--accent);
+  color: #050f0f;
+  font-family: 'Space Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9em;
+  padding: 18px;
+  border-radius: 10px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.price-btn:hover {
+  background: #00f0a0;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 40px rgba(0,214,143,0.3);
+}
+
+.price-note {
+  margin-top: 16px;
+  font-size: 0.7em;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+
+/* ── FAQ ── */
+.faq-list {
+  margin-top: 50px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 700px;
+}
+
+.faq-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.faq-q {
+  padding: 20px 24px;
+  font-size: 0.85em;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: color 0.2s;
+  user-select: none;
+}
+
+.faq-q:hover { color: var(--accent); }
+
+.faq-q .arrow {
+  color: var(--accent);
+  transition: transform 0.3s;
+  font-size: 1.2em;
+}
+
+.faq-item.open .faq-q .arrow { transform: rotate(45deg); }
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease, padding 0.3s;
+  font-size: 0.78em;
+  color: var(--muted);
+  line-height: 1.8;
+  padding: 0 24px;
+}
+
+.faq-item.open .faq-a {
+  max-height: 200px;
+  padding: 0 24px 20px;
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 50px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1em;
+  color: var(--text);
+}
+
+.footer-logo span { color: var(--accent); }
+
+.footer-text {
+  font-size: 0.72em;
+  color: var(--muted);
+}
+
+.footer-cta {
+  background: var(--accent-dim);
+  border: 1px solid rgba(0,214,143,0.3);
+  color: var(--accent);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 10px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: all 0.2s;
+  letter-spacing: 0.05em;
+}
+
+.footer-cta:hover {
+  background: var(--accent);
+  color: #050f0f;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  section { padding: 70px 24px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .why-grid { grid-template-columns: 1fr; }
+  .stats-strip { gap: 40px; padding: 30px 24px; }
+  footer { padding: 40px 24px; flex-direction: column; text-align: center; }
+  .preview-stats { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">🐰 Evil <span>Rabbit</span></a>
+  <a href="https://whop.com/evil-rabbit-trading-journal/evil-rabbit-trading-journal-5d/" target="_blank" class="nav-cta">Get it — $30</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">Crypto Trading Journal</div>
+  <h1>TRACK.<br><span class="green">WIN.</span><br>REPEAT.</h1>
+  <p class="hero-sub">No subscription. No cloud. No BS.<br>Your trades, your data, your device — forever.</p>
+  <div class="hero-btns">
+    <a href="https://whop.com/evil-rabbit-trading-journal/evil-rabbit-trading-journal-5d/" target="_blank" class="btn-primary">🐰 Get Evil Rabbit — $30</a>
+    <a href="#features" class="btn-secondary">See Features</a>
+  </div>
+  <p class="hero-price">One-time payment · <strong>No subscription</strong> · Instant download</p>
+
+  <!-- Mock App Preview -->
+  <div class="hero-preview">
+    <div class="preview-window">
+      <div class="preview-topbar">
+        <div class="dot r"></div>
+        <div class="dot y"></div>
+        <div class="dot g"></div>
+        <span class="preview-title">🐰 Evil Rabbit Trading Journal</span>
+      </div>
+      <div class="preview-body">
+        <div class="preview-stats">
+          <div class="pstat"><div class="pstat-val g">+$4,280</div><div class="pstat-lbl">Total P&L</div></div>
+          <div class="pstat"><div class="pstat-val y">68.4%</div><div class="pstat-lbl">Win Rate</div></div>
+          <div class="pstat"><div class="pstat-val g">+434%</div><div class="pstat-lbl">Growth</div></div>
+          <div class="pstat"><div class="pstat-val g">+$312</div><div class="pstat-lbl">Avg Win</div></div>
+          <div class="pstat"><div class="pstat-val r">-$128</div><div class="pstat-lbl">Avg Loss</div></div>
+          <div class="pstat"><div class="pstat-val y">47</div><div class="pstat-lbl">Trades</div></div>
+        </div>
+        <div class="preview-chart">
+          <div class="bar w" style="height:35%"></div>
+          <div class="bar w" style="height:55%"></div>
+          <div class="bar l" style="height:22%"></div>
+          <div class="bar w" style="height:78%"></div>
+          <div class="bar w" style="height:62%"></div>
+          <div class="bar l" style="height:18%"></div>
+          <div class="bar w" style="height:90%"></div>
+          <div class="bar w" style="height:70%"></div>
+          <div class="bar l" style="height:30%"></div>
+          <div class="bar w" style="height:100%"></div>
+          <div class="bar w" style="height:75%"></div>
+          <div class="bar l" style="height:15%"></div>
+          <div class="bar w" style="height:85%"></div>
+          <div class="bar w" style="height:60%"></div>
+        </div>
+        <div class="preview-tabs">
+          <div class="ptab active">TRADES</div>
+          <div class="ptab">ANALYTICS</div>
+          <div class="ptab">HEATMAP</div>
+          <div class="ptab">JOURNAL</div>
+          <div class="ptab">GOALS</div>
+          <div class="ptab">RULES</div>
+          <div class="ptab">CALC</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="strip-stat">
+    <div class="strip-val">$0/mo</div>
+    <div class="strip-lbl">Subscription cost</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-val">9+</div>
+    <div class="strip-lbl">Built-in features</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-val">100%</div>
+    <div class="strip-lbl">Private — stays on your device</div>
+  </div>
+  <div class="strip-stat">
+    <div class="strip-val">∞</div>
+    <div class="strip-lbl">Trades you can log</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="reveal">
+    <div class="section-tag">What's inside</div>
+    <h2 class="section-title">Everything you need.<br>Nothing you don't.</h2>
+    <p class="section-sub">Built by a crypto trader who was tired of paying monthly fees just to track their own trades.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <span class="feature-icon">📊</span>
+      <div class="feature-title">Trade Tracker</div>
+      <p class="feature-desc">Log every trade with entry/exit price, P&L, setup type, notes, and screenshots. Filter and search your full history instantly.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">📈</span>
+      <div class="feature-title">Analytics Dashboard</div>
+      <p class="feature-desc">Win rate, growth curve, best & worst days, avg win/loss — all calculated automatically. No spreadsheets needed.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🔥</span>
+      <div class="feature-title">P&L Heatmap</div>
+      <p class="feature-desc">Color-coded monthly calendar showing your daily P&L. Spot patterns, consistency, and your best trading days at a glance.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🎯</span>
+      <div class="feature-title">Goals Tracker</div>
+      <p class="feature-desc">Set daily, weekly, and monthly profit targets. Watch progress bars fill in real time as you log trades.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">📔</span>
+      <div class="feature-title">Daily Journal</div>
+      <p class="feature-desc">Write pre and post session notes. Track your mindset, discipline, and decision-making over time.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">📌</span>
+      <div class="feature-title">Rules & Trading Plan</div>
+      <p class="feature-desc">Document your edge and rules. Check them off each session to hold yourself accountable.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">🧮</span>
+      <div class="feature-title">Position Size Calculator</div>
+      <p class="feature-desc">Calculate your exact position size based on account size and risk % before you enter any trade.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">👤</span>
+      <div class="feature-title">Multi-Profile</div>
+      <p class="feature-desc">Run multiple accounts or strategies in one file. Each profile has its own trades, stats, journal, and goals.</p>
+    </div>
+    <div class="feature-card reveal">
+      <span class="feature-icon">📤</span>
+      <div class="feature-title">Shareable Trade Cards</div>
+      <p class="feature-desc">Generate clean trade recap cards to share on Twitter/X or Discord with one click.</p>
+    </div>
+  </div>
+</section>
+
+<!-- WHY EVIL RABBIT -->
+<section>
+  <div class="why-grid">
+    <div class="reveal">
+      <div class="section-tag">Why Evil Rabbit</div>
+      <h2 class="section-title">Stop paying $30/month<br>to track your own trades.</h2>
+      <p class="section-sub">Most trading journals are SaaS products that charge monthly, store your data on their servers, and require an account. Evil Rabbit is different.</p>
+      <div class="why-list" style="margin-top: 30px;">
+        <div class="why-item">
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Works completely offline</strong>
+            <span>No internet required after download. Open the file, start logging.</span>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Your data never leaves your device</strong>
+            <span>No cloud, no servers, no account. 100% private.</span>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Pay once, own it forever</strong>
+            <span>No subscription, no renewal, no price hikes.</span>
+          </div>
+        </div>
+        <div class="why-item">
+          <div class="why-check">✓</div>
+          <div class="why-text">
+            <strong>Free updates included</strong>
+            <span>Every future version is free for existing buyers.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="compare-card">
+        <div class="compare-row header">
+          <span>Feature</span>
+          <span>Others</span>
+          <span>Evil Rabbit</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Monthly cost</span>
+          <span class="compare-them">$15–30/mo</span>
+          <span class="compare-us">$0/mo</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Data privacy</span>
+          <span class="compare-them">Their servers</span>
+          <span class="compare-us">Your device</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Works offline</span>
+          <span class="compare-them">❌</span>
+          <span class="compare-us">✅</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Account required</span>
+          <span class="compare-them">❌ Required</span>
+          <span class="compare-us">✅ None</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Yearly cost</span>
+          <span class="compare-them">$180–360</span>
+          <span class="compare-us">$30 total</span>
+        </div>
+        <div class="compare-row">
+          <span class="compare-label">Updates</span>
+          <span class="compare-them">Included (while paying)</span>
+          <span class="compare-us">Free forever</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<div class="pricing-section" id="pricing">
+  <div class="reveal">
+    <div class="section-tag" style="display:inline-block;">Pricing</div>
+    <h2 class="section-title">Simple. Fair. One-time.</h2>
+    <p class="section-sub" style="margin: 0 auto;">No tiers, no upsells, no tricks. One price, everything included.</p>
+  </div>
+  <div class="price-card reveal">
+    <div class="price-badge-top">🐰 One-Time Purchase</div>
+    <div style="font-size: 0.8em; color: var(--muted); margin-top: 10px;">Evil Rabbit Trading Journal</div>
+    <div class="price-amount">$30</div>
+    <div class="price-period">PAID ONCE · OWNED FOREVER</div>
+    <ul class="price-features">
+      <li>Full trading journal — all 9 features</li>
+      <li>Unlimited trades & profiles</li>
+      <li>Works on Mac, Windows & Linux</li>
+      <li>100% offline & private</li>
+      <li>CSV import from Bybit, Binance, OKX</li>
+      <li>Built-in help & guide</li>
+      <li>Free future updates</li>
+    </ul>
+    <a href="https://whop.com/evil-rabbit-trading-journal/evil-rabbit-trading-journal-5d/" target="_blank" class="price-btn">Get Evil Rabbit Now →</a>
+    <p class="price-note">Instant download · No account needed · Open in any browser</p>
+  </div>
+</div>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-tag">FAQ</div>
+  <h2 class="section-title">Questions answered.</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What format is the file? <span class="arrow">+</span></div>
+      <div class="faq-a">It's a single HTML file. Open it in any modern browser — Chrome, Brave, Firefox, Edge, Safari. No installation needed.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Does it work on Mac, Windows, and Linux? <span class="arrow">+</span></div>
+      <div class="faq-a">Yes — any device with a modern browser. Mac, Windows, Linux, no problem.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is my data private? <span class="arrow">+</span></div>
+      <div class="faq-a">100%. Everything is stored locally in your browser's storage. Nothing is uploaded anywhere, ever. Your trades are yours alone.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">What if I lose my data? <span class="arrow">+</span></div>
+      <div class="faq-a">The app has a built-in JSON backup and restore system. Export your data anytime and restore it with one click. Don't clear your browser data without backing up first.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Do I get future updates? <span class="arrow">+</span></div>
+      <div class="faq-a">Yes — free forever. When a new version is released you can download it from your Whop purchase page at no extra cost.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Is it only for crypto traders? <span class="arrow">+</span></div>
+      <div class="faq-a">Built for crypto traders — the interface, fields, and terminology are all crypto-native.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🐰 Evil <span>Rabbit</span></div>
+  <div class="footer-text">Built by a trader, for traders. · <a href="https://whop.com/evil-rabbit-trading-journal/evil-rabbit-trading-journal-5d/" style="color:var(--accent);text-decoration:none;">Available on Whop</a></div>
+  <a href="https://whop.com/evil-rabbit-trading-journal/evil-rabbit-trading-journal-5d/" target="_blank" class="footer-cta">Get it — $30 →</a>
+</footer>
+
+<script>
+// FAQ toggle
+function toggleFaq(el) {
+  const item = el.parentElement;
+  item.classList.toggle('open');
+}
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Stagger children
+      const children = e.target.querySelectorAll('.reveal');
+      children.forEach((child, i) => {
+        setTimeout(() => child.classList.add('visible'), i * 100);
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
